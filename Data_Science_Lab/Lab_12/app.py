@@ -33,7 +33,12 @@ st.markdown("""
 
 @st.cache_resource
 def load_models():
-    return joblib.load("model/models.joblib")
+    import subprocess, sys
+    folder = Path(__file__).parent
+    model_file = folder / "model" / "models.joblib"
+    if not model_file.exists():   # online: train once
+        subprocess.run([sys.executable, "train_model.py"], cwd=folder, check=True)
+    return joblib.load(model_file)
 
 def card(title, text):
     st.markdown(f'<div class="card"><h4>{title}</h4><p>{text}</p></div>', unsafe_allow_html=True)
